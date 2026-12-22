@@ -64,8 +64,19 @@ function Get-ShangbanTask {
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $who = $identity.Name
 function Test-ShangbanTask($Item) {
+  $ownerOK = $Item.Principal.UserId -in @($who,$identity.User.Value)
+  # Some local accounts are displayed without a domain. Trust the registered
+  # principal's SID in task XML, never a matching short display name alone.
+  if (!$ownerOK -and $Item.Principal.UserId -eq ($who -split '\\')[-1] -and
+      $Item.TaskName -eq $taskName -and $Item.TaskPath -eq '\') {
+    try {
+      $definition = [xml](Export-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction Stop)
+      $ownerOK = @($definition.Task.Principals.Principal).Count -eq 1 -and
+                 $definition.Task.Principals.Principal.UserId -eq $identity.User.Value
+    } catch { $ownerOK = $false }
+  }
   return ($Item.TaskName -eq $taskName -and $Item.TaskPath -eq '\' -and
-    $Item.Principal.UserId -in @($who,$identity.User.Value) -and
+    $ownerOK -and
     $Item.Principal.RunLevel -eq 'Limited' -and $Item.Principal.LogonType -eq 'Interactive' -and
     @($Item.Actions).Count -eq 1 -and $Item.Actions.WorkingDirectory -eq (Split-Path -Parent $engine) -and
     $Item.Actions.Arguments -eq $taskArgs -and

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf6">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>企业自查 · 人民工会</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      color: #263e37;
+      background: radial-gradient(ellipse 38rem 23rem at 15% 0, #fff1c7, transparent) no-repeat, #fffdf6;
+      font: 100%/1.65 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    .page { width: min(65rem, 100%); padding: 0 clamp(1.15rem, 4vw, 2.5rem); margin: auto }
+    header, footer, .brand, .actions { display: flex; align-items: center; gap: .8rem }
+    header, footer { justify-content: space-between }
+    header { padding: 1.3rem 0; flex-wrap: wrap; row-gap: .2rem }
+    .brand { color: #135440; font-weight: bold; letter-spacing: .08em; white-space: nowrap }
+    .brand svg { width: 4.25rem; flex: none }
+    h1, h2, p, dl, dd, pre { margin: 0 }
+    h1, h2 { color: #135440; line-height: 1.35 }
+    h1 { font: bold clamp(2.3rem, 6vw, 3.1rem)/1.35 "Kaiti SC", STKaiti, KaiTi, "Songti SC", serif; letter-spacing: .06em }
+    h2 { font-size: 1.2rem }
+    h2 span { display: inline-block; margin-right: .65rem; color: #8a560b; font: 500 1.15rem Georgia, serif }
+    .sub { margin: .45rem 0 1.2rem }
+    .safety { padding: .8rem 1rem; border-left: 3px solid #d48d22; background: #fff4d8; color: #63420e; font-size: .94rem }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem); align-items: start; gap: clamp(1.5rem, 5vw, 3.3rem); margin: 2rem 0 }
+    form, div, aside { min-width: 0 }
+    section + section { margin-top: 1.7rem; padding-top: 1.65rem; border-top: 1px solid #d5ddd3 }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .95rem 1rem; margin-top: 1rem }
+    .wide { grid-column: 1/-1 }
+    label { display: block; font-weight: 600; font-size: .97rem; margin-bottom: .32rem }
+    input, textarea, select, button {
+      display: block; width: 100%; min-width: 0; min-height: 2.85rem; font: inherit; line-height: 1.5;
+      border-radius: .62rem; padding: .67rem .75rem; color: inherit; background: #fff; border: 1px solid #bccdc1;
+    }
+    input[type="date"] { appearance: none }
+    input::-webkit-date-and-time-value { text-align: left }
+    textarea { resize: vertical; overflow-wrap: anywhere }
+    ::placeholder { color: #69796f }
+    small, .note, footer, #hint, #status { font-size: .89rem; color: #50675e }
+    small { display: block; margin-top: .25rem }
+    .muted { font-weight: 400; color: #50675e }
+    aside { position: sticky; top: 1rem; border-top: 3px solid #126247; padding: 1.25rem 1.2rem; background: #f0f5ec }
+    aside h2 { font-size: 1.15rem }
+    #hint { margin: .5rem 0 1.15rem }
+    #checkNow, #dayError:not(:empty) { background: #fff4d8; color: #664012; padding: .7rem .85rem; border-radius: .5rem; font-size: .94rem }
+    #checkNow:empty { display: none }
+    #checkNow:focus { outline: 3px solid #ad6206; outline-offset: 3px }
+    .output { border-top: 1px solid #ccdacd; padding-top: 1rem }
+    .output + .output { margin-top: 1.3rem }
+    .output p { margin: .27rem 0 .8rem }
+    button { background: #126247; color: white; border-color: #126247; cursor: pointer; font-weight: 600 }
+    button:hover { background: #094832 }
+    .secondary { color: #135440; background: #fff; border-color: #91aa99 }
+    .secondary:hover { background: #e1eee5 }
+    button:disabled { background: #66746e; cursor: not-allowed }
+    :focus-visible { outline: 3px solid #ad6206; outline-offset: 3px }
+    #status:not(:empty) { margin-top: .8rem }
+    footer { flex-wrap: wrap; border-top: 1px solid #d5ddd3; padding: 1.3rem 0 2rem }
+    a { color: #135440; text-underline-offset: .2em }
+    dialog {
+      width: min(33rem, 94vw); max-height: 91vh; max-height: 91dvh; padding: 1.3rem;
+      color: inherit; border: 1px solid #d5ddd3; border-radius: 1rem; background: #fffdf6;
+    }
+    dialog[open] { display: flex; flex-direction: column; gap: .9rem }
+    dialog::backdrop { background: #0a2a2280 }
+    .preview { overflow: auto; min-height: 5rem; overscroll-behavior: contain }
+    #notice { color: #744805; font-size: .94rem }
+    .entry { display: grid; grid-template-columns: 7.2rem 1fr; gap: .7rem; border-bottom: 1px solid #d5ddd3; padding: .56rem 0 }
+    dt { color: #50675e }
+    dd { white-space: pre-wrap; overflow-wrap: anywhere }
+    summary { margin-top: .7rem; cursor: pointer; color: #135440 }
+    pre { margin-top: .4rem; background: #eff4ed; padding: .8rem; font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere }
+    .actions button:first-child { width: 40% }
+    .actions button:last-child { flex: 1 }
+    @media (max-width: 760px) {
+      main { grid-template-columns: minmax(0,1fr); margin: 1.55rem 0 }
+      aside { position: static }
+      header { padding: .9rem 0 }
+      .brand { gap: .45rem }
+      .brand svg { width: 3.7rem }
+    }
+    @media (max-width: 500px) {
+      .fields { grid-template-columns: minmax(0,1fr) }
+      .entry { grid-template-columns: 5.3rem 1fr }
+      dialog { padding: 1rem }
+    }
+    @media (max-height: 610px) { aside { position: static } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 190 88" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M63 61C64 17 129 16 128 60L99 71Z" fill="#ffca54"/>
+          <path d="M96 15l1-11m19 17 6-10m8 23 10-7m-3 20 11-2M76 22l-6-11M61 34l-9-7m1 20-11-2" stroke="#de9029" stroke-width="4"/>
+          <path fill="#ccdfbd" d="M9 69q51-28 115 5Q66 84 9 69"/>
+          <path fill="#91b999" d="M73 80q65-44 108-13Q139 82 73 80"/>
+          <path stroke="#28644b" stroke-width="3" d="M5 69q52-29 118 6M75 80q57-40 109-14M31 55q-1-15-14-19 1 14 14 19Zm-1-1q2-13 12-15-1 11-12 15Zm0-2 2 7M147 21q6-1 9 4 2-8 9-9"/>
+        </svg>
+        人民工会
+      </div>
+      <span class="note">本页不上传、不自动保存</span>
+    </header>
+    <h1>企业自查</h1>
+    <p class="sub">一次记一件事。先写看到的情况，没核实的可以留空。离开前请下载台账。</p>
+    <p class="safety"><strong>现场还有危险？</strong> 先让人员脱离危险，立即通知现场安全管理人员或单位负责人，按预案处置并依法报告。发生火灾拨 119，有人急需救治拨 120。不要等填表或让人返回险处拍照。</p>
+    <noscript><p>请用支持 JavaScript 的浏览器打开，才能在本机预览和下载。</p></noscript>
+    <main>
+      <form id="checklist" autocomplete="off" spellcheck="false">
+        <section>
+          <h2><span>01</span>现场发生了什么？</h2>
+          <div class="fields">
+            <div>
+              <label for="issue">事项类别</label>
+              <select id="issue" required>
+                <option value="">请选择</option>
+                <option value="equipment">设备与作业安全</option>
+                <option value="exposure">职业接触与防护</option>
+                <option value="fire">消防与疏散</option>
+                <option value="emission">对外排放与污染</option>
+                <option value="hours">工时与休息</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+            <div>
+              <label for="day">现场日期</label>
+              <input type="date" id="day" required min="0001-01-01" aria-describedby="dayInfo dayError">
+              <small id="dayInfo">默认今天，请核对实际发生日期。</small>
+              <small id="dayError" role="status"></small>
+            </div>
+            <div class="wide">
+              <label for="facts">亲眼所见或接报内容</label>
+              <textarea id="facts" rows="3" maxlength="2000" required placeholder="例如，夜班开机时，三号台附近出现明显粉尘。写清地点、时段和工况。"></textarea>
+              <small>如实区分转述与已核实内容。无需填写报告人姓名、联系方式或健康信息。</small>
+            </div>
+            <div class="wide">
+              <label for="phase">目前进展</label>
+              <select id="phase" aria-describedby="checkNow">
+                <option value="reported">已记录问题</option>
+                <option value="planned">已安排整改</option>
+                <option value="controlled">已采取临时措施</option>
+                <option value="repaired">已实施整改</option>
+                <option value="reviewed">已进行复核</option>
+              </select>
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2><span>02</span>谁来处理，怎么做？</h2>
+          <div class="fields">
+            <div class="wide">
+              <label for="temporary">临时措施</label>
+              <input id="temporary" maxlength="500" placeholder="已采取哪些措施，风险是否仍在？">
+            </div>
+            <div>
+              <label for="owner">整改责任人</label>
+              <input id="owner" maxlength="120" placeholder="可用岗位代称">
+            </div>
+            <div>
+              <label for="due">计划完成日期</label>
+              <input type="date" id="due" min="0001-01-01" max="9999-12-31">
+              <small>可填未来日期。本页不会到时提醒。</small>
+            </div>
+            <div class="wide">
+              <label for="measure">整改措施与执行记录</label>
+              <textarea id="measure" rows="2" maxlength="2000" placeholder="分开写计划、实际完成时间和维修单号。"></textarea>
+            </div>
+            <div>
+              <label for="funding">资金落实情况</label>
+              <input id="funding" maxlength="300" placeholder="预算、来源或待审批情况">
+            </div>
+            <div>
+              <label for="plan">应急预案</label>
+              <input id="plan" maxlength="500" placeholder="适用预案及处置安排">
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2><span>03</span>原来的问题还在吗？</h2>
+          <div class="fields">
+            <div class="wide">
+              <label for="scope">复核范围</label>
+              <select id="scope" aria-describedby="checkNow">
+                <option value="unspecified">范围待确认</option>
+                <option value="partial">仅覆盖部分工况</option>
+                <option value="current">已覆盖目标时段和工况</option>
+              </select>
+              <small>夜班开机时出现的问题，仅看白班停机照无法判断是否解决。</small>
+            </div>
+            <div>
+              <label for="verification">核验方法</label>
+              <select id="verification" aria-describedby="checkNow">
+                <option value="none">尚未核验</option>
+                <option value="photo">现场照片</option>
+                <option value="operation">运行或作业记录</option>
+                <option value="test">检测资料</option>
+              </select>
+            </div>
+            <div>
+              <label for="outcome">观察结果</label>
+              <select id="outcome" aria-describedby="checkNow">
+                <option value="pending">待确认</option>
+                <option value="improved">观察到改善</option>
+                <option value="failed">问题仍在或复发</option>
+              </select>
+            </div>
+            <p class="wide" id="checkNow" tabindex="-1"></p>
+            <div class="wide">
+              <label for="record">核验依据与下一步</label>
+              <textarea id="record" rows="2" maxlength="2000" placeholder="在哪个班次、什么工况下看到什么？若问题再出现，由哪个岗位采取什么措施？"></textarea>
+            </div>
+            <div class="wide">
+              <label for="reward">内部奖励处理 <span class="muted">（如适用）</span></label>
+              <input id="reward" maxlength="500" placeholder="按本单位制度，记录核查、审批或实际发放情况">
+              <small>奖励、个人款项与隐患整改分别处理，不以员工放弃其他权利为条件。</small>
+            </div>
+          </div>
+        </section>
+      </form>
+      <aside aria-label="本次记录与导出">
+        <h2>本次自查</h2>
+        <p id="hint" role="status">请先填写事项类别、现场日期和实际情况。</p>
+        <details id="optional" hidden><summary>台账还有哪些可补充？</summary><p class="note" id="gaps"></p></details>
+        <div class="output">
+          <strong>企业内部留存</strong>
+          <p class="note">台账包含全部填写内容，请存放在内网或受控设备中。</p>
+          <button id="ledger" type="button" disabled>预览内部台账</button>
+        </div>
+        <div class="output">
+          <strong>按需反馈进展</strong>
+          <p class="note">回执只含日期和五项选项。仅代表企业自述，不能代替专业验收。无需员工签收、认可或提供个人档案。</p>
+          <button id="receipt" type="button" class="secondary" disabled>预览脱敏回执</button>
+        </div>
+        <p id="status" role="status"></p>
+      </aside>
+    </main>
+    <footer>
+      <span>独立公益工具，非官方。双方无需配对，本页不接收个人档案。</span>
+      <a href="follow.html" target="_blank" rel="noopener noreferrer">另开个人跟进页</a>
+    </footer>
+  </div>
+  <dialog id="preview" aria-labelledby="heading" aria-describedby="notice">
+    <h2 id="heading"></h2>
+    <div id="notice"></div>
+    <div class="preview" tabindex="0" aria-label="将下载的内容">
+      <dl id="entries"></dl>
+      <details id="raw">
+        <summary>查看 JSON 文件原文</summary>
+        <pre id="json"></pre>
+      </details>
+    </div>
+    <div class="actions">
+      <button id="back" class="secondary" type="button" autofocus>返回修改</button>
+      <button id="download" type="button"></button>
+    </div>
+  </dialog>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const form = $('checklist');
+    const dialog = $('preview');
+    const selects = ['issue', 'phase', 'scope', 'verification', 'outcome'];
+    const allowed = Object.fromEntries(selects.map(id =>
+      [id, new Set([...$(id).options].map(o => o.value).filter(Boolean))]));
+    const privateFields = {
+      facts: '现场情况', temporary: '临时措施', owner: '整改责任人', due: '计划完成日期',
+      measure: '整改措施与执行记录', funding: '资金落实情况', plan: '应急预案',
+      record: '核验依据与下一步', reward: '内部奖励处理'
+    };
+    const two = n => String(n).padStart(2, '0');
+    function today() {
+      const d = new Date();
+      return [d.getFullYear(), two(d.getMonth()+1), two(d.getDate())].join('-');
+    }
+    $('day').defaultValue = today();
+    function value(id) { return $(id).value.trim(); }
+    function label(id) { return $(id).selectedOptions[0].textContent; }
+    function assess() {
+      const method = value('verification'), phase = value('phase'), outcome = value('outcome');
+      const unverified = method === 'none', limited = value('scope') !== 'current';
+      const failed = outcome === 'failed';
+      const dateIssue = value('day') > today() ? '现场日期不能晚于今天。若是安排未来的工作，请填在计划完成日期。' : '';
+      let conflict = '';
+      if (unverified) {
+        if (phase === 'reviewed') conflict = '目前选了已复核，但核验方法是尚未核验。请按实际进展更正。';
+        else if (outcome === 'improved') conflict = '尚未核验时，改善的观察可以记在内部。回执请先选待确认，或核对已有的核验依据。';
+        else if (value('scope') !== 'unspecified') conflict = '尚未核验，复核范围请先选范围待确认。';
+      }
+      const limits = [];
+      if (failed) limits.push('问题仍在或复发。先控制风险，不要让员工回到危险处验证。');
+      if (method === 'photo') limits.push('照片只反映拍摄时的情况。');
+      if (limited && !unverified) limits.push('目标工况仍待核对。');
+      if (!failed && !conflict && unverified) limits.push('尚未核验，效果待确认。');
+      else if (!failed && !conflict && outcome === 'improved') limits.push('改善仅限已观察的范围，不能据此认定现场安全。');
+      const caution = limits.join('');
+      let next = '';
+      if (failed) next = '风险受控后，记下临时措施及下一次复查安排。';
+      else if (dateIssue) next = dateIssue;
+      else if (!value('issue') || !value('day') || !value('facts')) next = '请先填写事项类别、现场日期和实际情况。';
+      else if (phase === 'controlled' && !value('temporary')) next = '已选临时措施，请记下实际做法和剩余风险。';
+      else if (value('due') && value('due') < today() && ['reported','planned','controlled'].includes(phase))
+        next = '计划日期已过。若仍未完成，先核对现有保护，再和责任岗位确认下一步。';
+      else if (!unverified && (limited || method === 'photo')) next = '若原班次或运行条件未覆盖，请安排安全复核。';
+      else if (!unverified && !value('record')) next = '请补记核验依据和适用范围，方便复查。';
+      else if (phase === 'planned' && (!value('owner') || !value('due'))) next = '先确认哪个岗位负责、预计何时完成。';
+      else if (unverified || outcome === 'pending') next = '如结果还不清楚，请记录由哪个岗位何时核实。';
+      else next = '若问题再次出现，先控制风险，再记录变化。';
+      return { dateIssue, conflict, caution, next };
+    }
+    function progress() {
+      const a = assess();
+      $('day').max = today();
+      $('dayError').textContent = a.dateIssue;
+      $('day').setCustomValidity(a.dateIssue);
+      const check = a.conflict ? a.conflict + '更正前可先下载内部草稿。' : '';
+      $('checkNow').textContent = a.caution + check;
+      $('hint').textContent = a.caution + (check || a.next);
+      const gaps = ['owner', 'measure', 'funding', 'due', 'plan'].filter(id => !value(id));
+      $('optional').hidden = !gaps.length || !value('facts');
+      $('gaps').textContent = gaps.map(id => privateFields[id]).join('、');
+      $('receipt').textContent = a.conflict ? '核对回执选项' : '预览脱敏回执';
+      $('status').textContent = '';
+      return a;
+    }
+    // Build the shareable file exclusively from the date and fixed enum values.
+    function receipt() {
+      return {
+        kind: 'workplace-receipt', version: 1, issue: value('issue'), phase: value('phase'),
+        day: value('day'), scope: value('scope'), verification: value('verification'), outcome: value('outcome')
+      };
+    }
+    function fields(internal) {
+      const rows = {
+        '事项类别': label('issue'), '现场日期': value('day'), '目前进展': label('phase'),
+        '复核范围': label('scope'), '核验方法': label('verification'), '核验结果': label('outcome')
+      };
+      if (internal) {
+        for (const [id, title] of Object.entries(privateFields)) rows[title] = value(id);
+      }
+      return rows;
+    }
+    let file = null;
+    function show(internal) {
+      const a = progress();
+      $('facts').setCustomValidity(value('facts') ? '' : '请写下实际情况。');
+      if (!form.reportValidity()) return;
+      if (a.dateIssue || !/^\d{4}-\d{2}-\d{2}$/.test(value('day')) || !selects.every(id => allowed[id].has($(id).value))) {
+        $('status').textContent = '日期或选项无效，请核对。';
+        return;
+      }
+      if (a.conflict && !internal) {
+        $('checkNow').focus();
+        return;
+      }
+      const rows = fields(internal);
+      if (internal && a.conflict) {
+        rows['目前进展'] += '（草稿，选项待核对）';
+        rows['核验结果'] += '（尚未核验）';
+      }
+      const body = internal ? {kind: 'workplace-ledger', version: 1, '内部自查记录': rows} : receipt();
+      const title = internal ? '企业内部台账' : '企业脱敏回执';
+      file = {name: title + '-' + value('day') + '.json', text: JSON.stringify(body, null, 2)};
+      $('heading').textContent = title;
+      $('notice').textContent = a.caution + (internal
+        ? a.conflict + '只供内部留存，包含内部记录和责任人信息，请勿作为回执转发。'
+        : '以下为企业自述，日期和事项组合可能暴露身份。下载不会通知员工，无需其认可。');
+      $('entries').replaceChildren();
+      for (const [k,v] of Object.entries(rows)) {
+        const group = document.createElement('div');
+        group.className = 'entry';
+        const key = document.createElement('dt');
+        const description = document.createElement('dd');
+        key.textContent = k;
+        description.textContent = v || '未填写';
+        group.append(key, description);
+        $('entries').append(group);
+      }
+      $('raw').open = false;
+      $('json').textContent = file.text;
+      $('download').textContent = internal ? (a.conflict ? '下载内部草稿' : '下载内部台账') : '下载脱敏回执';
+      dialog.showModal();
+      dialog.querySelector('.preview').scrollTop = 0;
+    }
+    function clearPreview() {
+      if (dialog.open) return;
+      file = null;
+      $('entries').replaceChildren();
+      $('json').textContent = '';
+    }
+    $('download').addEventListener('click', () => {
+      if (!file || !dialog.open) return;
+      const link = document.createElement('a');
+      link.download = file.name;
+      link.href = URL.createObjectURL(new Blob([file.text], {type: 'application/json'}));
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      $('status').textContent = '已请求下载「' + file.name + '」，请到下载目录确认。';
+      dialog.close();
+    });
+    $('ledger').addEventListener('click', () => show(true));
+    $('receipt').addEventListener('click', () => show(false));
+    $('back').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', clearPreview);
+    form.addEventListener('submit', e => e.preventDefault());
+    form.addEventListener('input', () => {
+      $('facts').setCustomValidity('');
+      progress();
+    });
+    window.addEventListener('pagehide', () => {
+      if (dialog.open) dialog.close();
+      clearPreview();
+      form.reset();
+      $('optional').open = false;
+      progress();
+    });
+    $('ledger').disabled = $('receipt').disabled = false;
+    progress();
+  </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#fffdf6">
+<link rel="icon" href="data:,">
+<title>核对这笔工资 · 人民工会</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fffdf6;color:#203f36;font:16px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:39rem;margin:auto;padding:.9rem clamp(1rem,4vw,2.1rem) 3rem}
+header, .two, .line{display:flex;justify-content:space-between;align-items:center;gap:.65rem}
+a,button,summary{color:#125a43;text-underline-offset:.24em}
+a{font:700 1.18rem KaiTi,serif;letter-spacing:.12em;text-decoration:none}
+a:before{content:"";display:inline-block;background:#ffcc54;width:.9rem;height:.9rem;border-radius:50% 50% 15% 15%;border-bottom:4px solid #398264;margin-right:.5rem}
+h1{font:700 clamp(1.65rem,5vw,2rem)/1.4 "Kaiti SC",KaiTi,serif;margin:.8rem 0 .1rem}
+p{margin:.32rem 0;overflow-wrap:anywhere}
+.hint,footer,small{font-size:.88rem;color:#51685e}
+button,input{font:inherit;border:1px solid #a9c2b6;background:#fff;border-radius:.68rem;min-height:44px}
+button{padding:.35rem .75rem;cursor:pointer}
+button.plain{padding:0 .1rem;border:0;background:none;text-decoration:underline}
+:focus-visible{outline:3px solid #b67206;outline-offset:3px}
+.two{align-items:start;margin:.8rem 0 .15rem}
+label{display:block;font-size:.94rem;font-weight:600;min-width:0;flex:1}
+input:not([type=checkbox]){margin-top:.25rem;width:100%;min-width:0;padding:.55rem .65rem;font-size:1.06rem;color:inherit;font-weight:400}
+.check{display:flex;align-items:center;gap:.5rem;font-weight:400;cursor:pointer;min-height:43px}
+input[type=checkbox]{flex:none;margin:0;min-height:0;width:1.15rem;height:1.15rem;accent-color:#185840}
+#result{margin:.45rem 0 1rem;background:#e8f3e6;border-radius:1.2rem;padding:1rem 1.2rem}
+#result.warn{background:#fff0d6;color:#693c16}
+#result.warn small{color:#754a20}
+#amount{font-size:clamp(1.23rem,4.8vw,1.72rem);line-height:1.42;margin:.3rem 0;color:inherit;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;text-wrap:balance}
+#plan:not(:empty){border-top:1px solid #889d8e55;padding-top:.55rem;margin-top:.55rem}
+#track{background:#cddfcd;height:.5rem;border-radius:1rem;overflow:hidden;margin:.7rem 0}
+#fill{height:100%;background:#1e7155;border-radius:1rem}
+summary{padding:.75rem 0;font-weight:600;cursor:pointer}
+details,footer{border-top:1px solid #d7e2dc}
+details{padding-bottom:.25rem}
+details[open],footer{padding-bottom:.95rem}
+footer{padding-top:.85rem}
+#quiet{margin:12vh auto;width:fit-content}
+@media(max-width:345px){.two,.line{flex-direction:column;align-items:stretch;gap:.2rem}.line .plain{text-align:left}#result{padding:.8rem}}
+</style>
+</head>
+<body>
+<main id="page">
+<header><a href="index.html">人民工会</a><button class="plain" id="hide">退出并清空</button></header>
+<h1>这笔工资，还差多少？</h1>
+<p class="hint">只核对同一段时间。金额填人民币，拿不准就留空。</p>
+<noscript>本页需要本地脚本才能计算。没有确认到账前，先别写“已收到”。</noscript>
+<label class="check"><input type="checkbox" id="sign">现在有人催我签“已收款”或“全部结清”</label>
+<div class="two">
+ <label id="lowLabel"><span id="lowName">应到账金额</span><input id="expected" inputmode="decimal" autocomplete="off" placeholder="扣款后应拿到"></label>
+ <label>实际收到合计<input id="paid" inputmode="decimal" autocomplete="off" placeholder="含收到的现金"></label>
+</div>
+<div class="line"><label class="check"><input type="checkbox" id="range">应到账金额有个范围</label>
+<button type="button" id="none" class="plain">一分也没收到</button></div>
+<label id="upper" hidden>应到账上限<input id="high" inputmode="decimal" autocomplete="off"></label>
+<section id="result" role="status" aria-live="polite" aria-atomic="true">
+<small id="progress"></small>
+<h2 id="amount"></h2>
+<div id="track" hidden aria-hidden="true"><div id="fill"></div></div>
+<p id="detail"></p>
+<p id="plan"></p>
+<button id="still" hidden>核对过了，原来的承诺仍有效</button>
+</section>
+<details id="promise">
+<summary>对方答应之后补钱</summary>
+<p class="hint">只填还没收到的部分。承诺、转账截图都不计入实收。</p>
+<div class="two">
+<label>另答应补多少<input id="offer" inputmode="decimal" autocomplete="off" placeholder="不清楚可不填"></label>
+<label>约好哪天付<input type="date" id="day" min="0001-01-01" max="9999-12-31" autocomplete="off"></label>
+</div>
+<p class="hint">约定日只用于核对，不是法定期限。本页不会设提醒。</p>
+</details>
+<details id="draft" hidden>
+<summary>方便联系时，看一句对账的话</summary>
+<p class="hint">只在能安全沟通时使用。发送前核对收件人、工资期间和数字。本页不会代发。</p>
+<p id="message"></p>
+</details>
+<footer>
+<p>只算你填的账。应到账请按同一笔的实发口径填写，具体结算项目和依据仍要核对。不要把税前数和到手数直接相减。</p>
+<p>本页离线可用，无需姓名。关闭会清空，原件请自己保留。</p>
+<button class="plain" id="clear">重新核对</button>
+</footer>
+</main>
+<p id="quiet" hidden>先停在这里。不用回复。</p>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+let checkedPaid=null
+function put(id,value){$(id).textContent=value}
+function read(id){
+ const raw=$(id).value.trim().normalize('NFKC')
+ if(!raw)return null
+ if(!/^(?:[0-9]{1,10}|[0-9]{1,3}(?:,[0-9]{3}){1,3})(?:\.[0-9]{1,2})?$/.test(raw))return NaN
+ const [whole,part='']=raw.replaceAll(',','').split('.')
+ if(whole.length>10)return NaN
+ return Number(whole)*100+Number(part.padEnd(2,'0'))
+}
+function money(n){return (n/100).toLocaleString('zh-CN',{maximumFractionDigits:2})}
+function span(lo,hi){return money(lo)+(hi===lo?'':' 至 '+money(hi))+' 元'}
+function display(progress,amount,detail,plan,warn=false){
+ const sign=$('sign').checked
+ $('result').classList.toggle('warn',warn||sign)
+ put('progress',sign?'先停一下，核对签名上面那一句。':progress)
+ put('amount',sign?'别把收款和全部结清混在一起。':amount)
+ put('detail',sign?'没收到的款项，先别确认收款。看不清或没看完，可以先不签。':detail)
+ put('plan',sign?(warn?detail:amount+(detail?'。'+detail:'')):plan)
+}
+function update(){
+ const range=$('range').checked
+ $('still').hidden=true
+ $('track').hidden=true
+ $('upper').hidden=!range;put('lowName',range?'应到账下限':'应到账金额')
+ $('draft').hidden=true;put('message','')
+ const lo=read('expected'),hi=range?read('high'):lo,paid=read('paid'),offer=read('offer'),day=$('day').value
+ if([lo,hi,paid,offer].some(Number.isNaN))
+   return display('先核对数字','这笔还没算。','请填非负金额，最多两位小数，数字前后不用加单位。','',true)
+ if(range&&hi!==null&&lo!==null&&hi<lo)
+   return display('上下限需要核对','下限比上限大。','把两端金额对一下，不用猜一个中间数。','',true)
+ if(lo===null||hi===null){
+   const known=paid===null?'差额待核':'你填的实收为 '+money(paid)+' 元'
+   return display(known,range?'先看范围的两端。':'先看工资条的实发金额。',range?'有依据再填下限和上限。只有一个确定数字就取消范围。':'如果暂时找不到，先保留现有的收款记录。','')
+ }
+ if(paid===null)
+   return display('已填应到账 '+span(lo,hi),'还差实收数。','先看自己实际收到的转账和现金，别把承诺算进去。','')
+ if(paid>hi)
+   return display('暂不计算差额','实收高于你填的应到账金额。','先核对是不是混入别的月份、补贴或重复算了一次。','',true)
+ const low=Math.max(0,lo-paid),high=hi-paid
+ const amount=high===0?'这笔账面差额为 0 元':(low===high?'账面还差 ':'待核差额 ')+span(low,high)
+ const progress='实收 '+money(paid)+' 元 · 应到账 '+span(lo,hi)
+ let detail=high===0?'仅代表这笔数字对上。其他项目仍可分开核对。':low===0?'实际收到的数在范围内，先核对应到账依据。':paid===0?'还没有收到钱，先别确认收款。':'先保留这笔实收记录。只按实际收到的金额确认。'
+ let plan=high===0?'':low===0?'如果工资明细有了，再按准确数字重算。':'如果又收到钱，就更新实收合计，再看还差多少。'
+ if(checkedPaid===null)checkedPaid=paid
+ if(high===0){
+   display(progress,amount,detail,'')
+   if(lo===hi&&hi>0&&!$('sign').checked){$('fill').style.width='100%';$('track').hidden=false}
+   return
+ }
+ if(offer!==null&&offer>high)
+   return display(progress,amount,'承诺金额超出当前差额，先核对是否为同一笔。','这笔承诺未计入实收。',true)
+ if(checkedPaid!==paid&&(offer>0||day)){
+   $('still').hidden=$('sign').checked
+   return display(progress,amount,'实收变了。先核对还有多少没付，免得同一笔算两次。','更新下方承诺，或确认仍有效。',true)
+ }
+ if(offer>0){
+   detail='答应的 '+money(offer)+' 元还不能算到手。'
+   if(low>=offer)detail+='若足额收到，账面还差 '+span(low-offer,high-offer)+'。'
+   else detail+='应到账金额有待核对。'
+ }
+ if(!$('day').validity.valid)plan='日期不完整，记不清可以留空。'
+ else if(day&&high>0){
+   const now=new Date()
+   const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+   plan=day<local?'约定日 '+day+' 已过。若仍未到账，先核对原约定和实际收款。':
+    '如果 '+day+' 约定时间过了仍没到账，就把原约定和收款明细对一遍。'
+ }
+ display(progress,amount,detail,plan)
+ if(lo===hi&&hi>0&&!$('sign').checked){
+   $('fill').style.width=(paid/hi*100)+'%'
+   $('track').hidden=false
+ }
+ if(high>0&&!$('sign').checked){
+   $('draft').hidden=false
+   put('message','你好，我想核对一下这期工资。我这边'+(paid?'实际收到 '+money(paid)+' 元':'还没有收到')+'，方便发一下这期的工资明细和付款安排吗？')
+ }else $('draft').open=false
+}
+function reset(){
+ checkedPaid=null
+ for(const input of document.querySelectorAll('input')){
+   if(input.type==='checkbox')input.checked=false
+   else input.value=''
+ }
+ for(const d of document.querySelectorAll('details'))d.open=false
+ update()
+}
+for(const input of document.querySelectorAll('input'))input.oninput=()=>{
+ if(input.id==='offer'||(input.id==='day'&&!read('offer'))){
+   const amount=read('paid')
+   checkedPaid=Number.isFinite(amount)?amount:null
+ }
+ $('draft').open=false;update()
+}
+$('still').onclick=()=>{checkedPaid=read('paid');update()}
+$('none').onclick=()=>{
+ if(read('paid')>0&&!confirm('实收将改为零，确认这笔一分也没收到？'))return
+ $('paid').value='0';$('draft').open=false;update()
+}
+$('hide').onclick=()=>{reset();$('page').hidden=true;$('quiet').hidden=false;document.title='已暂停'}
+$('clear').onclick=()=>{reset();window.scrollTo(0,0)}
+window.addEventListener('pagehide',reset)
+window.addEventListener('pageshow',e=>{if(e.persisted)reset()})
+reset()
+</script>
+</body>
+</html>
