@@ -12,6 +12,10 @@ BJ=timezone(timedelta(hours=8))
 TOPIC=re.compile(r"招聘|入职|离职|解聘|解雇|辞退|工资|薪资|欠薪|考勤|加班|劳动|劳务|仲裁|裁决书|解除合同|社保|录用|调岗|排班|打卡记录|试用期|用工|培训贷|人事通知|经济补偿|offer\b",re.I)
 BLOCK=re.compile(r"密码|密钥|验证码|口令|备份|账号库|通讯录|客户名单|人员名册|花名册|病历|病例|backup|codex|chatgpt|archive|node_modules|appdata|wxwork|weflow|wechat|微信|qqfiles|wpsdrive|onedrive|github|private|secret|token|password",re.I)
 TYPES={".txt",".md",".csv",".log",".docx",".xlsx",".pdf",".png",".jpeg",".jpg",".webp",".heic",".doc",".xls"}
+# Only flag leads within the existing consented selection. Never infer
+# an individual's confirmation, date, receipt or resolution from file contents.
+WORK_SIGNAL = re.compile(r"除尘(?:器|设备|风机)?.{0,6}(?:停转|失效|故障|不工作)|(?:岗位|上班|车间|工位|开机|夜班).{0,9}(?:粉尘大|粉尘很大|全是灰|噪声刺耳|没有防护)|(?:防护罩|安全联锁|急停按钮).{0,5}(?:失效|损坏|被拆)|(?:疏散通道|消防通道|安全出口).{0,5}(?:被堵|堵塞|锁死)|(?:胶水|治具).{0,5}喷溅")
+WORK_NEG = re.compile(r"没有出现|并无|未出现|不存在|未发现|未发生|已排除|已经解决|已恢复|已消除|无异常|已修好|自查模板|规章制度")
 POS={
  "人身危险":r"不让(?:我|我们)?(?:离开|走|出去|回家)|限制人身自由|被关在|被人看守|锁了车门",
  "扣证件":r"扣(?:住|押|下).{0,6}(?:身份证|护照)|(?:身份证|护照).{0,5}(?:不还|扣着|扣了)",
@@ -58,6 +62,8 @@ def classify(text):
                 if len(chunks)<2 or NEG.search(chunks[-1]):continue
                 line=chunks[-1]
             hints={tag for tag,pattern in POS.items() if re.search(pattern,line)}
+            if WORK_SIGNAL.search(line) and not WORK_NEG.search(line):
+                hints.add("环境隐患")
             score=Counter()
             length=0
             for g in grams(line):

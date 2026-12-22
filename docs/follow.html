@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#fffdf6">
+<link rel="icon" href="data:,">
+<title>这件事改好了吗 · 人民工会</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{font:16px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#203f36;background:#fffdf6;margin:0}
+main{max-width:52rem;margin:auto;padding:1.25rem clamp(1rem,4vw,2.25rem) 4rem}
+header,footer,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+header,footer{justify-content:space-between;font-size:.9rem}
+a,summary{color:#145d48;text-underline-offset:.28em}
+.brand{font:700 1.25rem KaiTi,serif;text-decoration:none;letter-spacing:.1em;display:flex;align-items:center;gap:.45rem}
+h1,h2,h3,p{margin:.4rem 0} h1{font-size:clamp(1.75rem,5vw,2.35rem);font-family:"Kaiti SC",KaiTi,serif;line-height:1.4}
+h2{font-size:1.19rem}h3{font-size:1.04rem}small,.hint,footer{color:#50685e;font-size:.89rem}
+p,li,pre{overflow-wrap:anywhere}
+button,.file{font:inherit;line-height:1.45;border-radius:.77rem;border:1px solid #aac5b9;background:white;padding:.75rem 1rem;color:#135440;cursor:pointer;min-height:46px;font-weight:550}
+button.primary,.selected{background:#155942;color:white;border-color:#155942}button:hover,.file:hover{box-shadow:0 0 0 2px #15594238}button:disabled{opacity:.5;cursor:default}
+button.link{background:none;padding:0 .1rem;text-decoration:underline;text-underline-offset:.23em;border:0;font-size:.95rem}
+button.caution{color:#923610;border-color:#d9ac89;background:#fff7eb}
+:focus-visible,.file:focus-within{outline:3px solid #c4850e;outline-offset:3px}
+#first{max-width:32rem;margin:clamp(2.5rem,8vh,6rem) auto 2rem}
+#first button{width:100%;margin-top:.72rem;text-align:left;padding:1rem 1.12rem;display:flex;justify-content:space-between}
+#first p{margin:.95rem 0 1.4rem}
+#urgent,#quiet{max-width:34rem;margin:3.5rem auto}
+#urgent p,#quiet p{font-size:1.12rem;margin:1rem 0}
+#actions{display:flex;align-items:center;gap:1rem;margin:.9rem 0}
+#actions span{font-size:.8rem;letter-spacing:.1em;color:#62766b}
+#actions:after{content:"";flex:1;height:1px;background:#d6e0d4}
+#path{display:grid;grid-template-columns:1fr 1fr 1fr;margin:1rem 0 1.2rem;gap:.48rem}
+#path span{border-top:4px solid #dbe4db;color:#557063;font-size:.86rem;padding-top:.5rem}
+#path span.on{border-color:#218060;color:#12573e;font-weight:650}
+#path span.wait{border-color:#d2972b;color:#895c11;font-weight:650}
+#plan{border-radius:1.1rem;padding:1rem 1.25rem;background:#e9f2e7;margin:1rem 0}
+#plan h2{color:#124630;font-size:1.34rem;line-height:1.48}
+#plan small{font-weight:600}#limits{background:#fff0d4;padding:.85rem 1rem;color:#673e18;border-radius:.75rem}
+#when{border-top:1px solid #cadccb;padding-top:.55rem;color:#174a3b}
+#lastReply:not(:empty){padding:.6rem .8rem;border-left:3px solid #be903c;background:#fff5dd;color:#614611}
+#recheck{padding:.8rem;background:#fff5dd;border-radius:.75rem}
+#work #actions{flex-wrap:wrap;column-gap:.7rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem 1.1rem}
+label{display:block;font-weight:600;font-size:.94rem}
+select,input,textarea{display:block;min-width:0;width:100%;background:#fff;color:#203f36;border:1px solid #aec3b8;border-radius:.65rem;font-weight:400;line-height:1.5;font-family:inherit;font-size:1rem;padding:.7rem .68rem;margin-top:.32rem;min-height:46px}
+textarea{line-height:1.55;resize:vertical}select:disabled{color:#466654;opacity:.8}
+.check{display:flex;gap:.65rem;align-items:baseline;font-weight:400;padding:.42rem 0;cursor:pointer}
+input[type=checkbox]{position:relative;flex:none;min-height:0;width:1.15rem;height:1.15rem;top:.2rem;accent-color:#155942}
+#controls{padding:.6rem 0 .1rem}.buttons{margin:.8rem 0}
+details{border-top:1px solid #d6e0d4;padding:.2rem 0}summary{cursor:pointer;padding:.72rem 0;font-weight:600}
+details p{margin:.35rem 0 .85rem}details details{border:0}
+footer{padding-top:1.1rem;border-top:1px solid #d6e0d4}
+pre{font:inherit;white-space:pre-wrap;background:#fff;border:1px solid #d8e2da;padding:1rem;border-radius:.75rem}
+.file{display:inline-flex;position:relative;align-items:center}
+input[type=file]{width:1px;height:1px;opacity:0;position:absolute;min-height:0;padding:0}
+#preview{border-left:4px solid #c58829;padding:.7rem 1rem;background:#fff5dd;margin:.6rem 0}
+#log{padding:0 0 0 1.5rem}#log li{margin:.7rem 0;padding-left:.3rem}
+#log li small{display:block;white-space:pre-wrap}
+#help{margin-top:1.25rem}#help summary{font-size:1.07rem}
+#notice{color:#14583f;font-weight:600}#notice.error{color:#9e3505}#entrypoint{clear:both}
+@media(max-width:560px){main{padding-top:.7rem}.grid{grid-template-columns:minmax(0,1fr);gap:.52rem}#first{margin-top:2.3rem}.buttons>*{flex-grow:1;text-align:center;justify-content:center}#plan{padding:.78rem 1rem}#path span{font-size:.8rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html" class="brand"><svg width="35" height="27" viewBox="0 0 35 27" aria-hidden="true"><circle cx="17" cy="12" r="9" fill="#ffc84d"/><path d="M1 15Q16 11 34 21L29 25Q16 20 1 15" fill="#387859"/><path d="M1 22Q20 13 34 15L26 19Q16 20 4 26" fill="#85b88a"/></svg>人民工会</a><button id="clear" class="link">清空本页</button></header>
+<noscript>请在允许本地脚本的浏览器打开。直接有人身危险时先避险求助，安全时立即向现场安全管理人员或单位负责人报告，不要等这张表。</noscript>
+<section id="first">
+<h1>这件事改好了吗？</h1>
+<p>已经跟单位说过，就从那一次接着办。<br>没有照片也能开始。</p>
+<h2>你现在安全吗？</h2>
+<button class="primary" id="safe">现在安全，继续看看 <span>→</span></button>
+<button id="danger" class="caution">现场仍有直接危险 <span>→</span></button>
+<button id="watched">不方便让别人看到 <span>→</span></button>
+</section>
+<section id="urgent" hidden tabindex="-1"><h1>先到安全的地方。</h1>
+<p>停止危险作业，能安全撤离就先撤离。发现火灾立即报警。中国大陆火警 119，急救 120，人身遇险可拨 110。</p>
+<p>在安全条件下立即向现场安全管理人员或单位负责人报告。不要停留拍照、试机或等回复。不用在这里填任何东西。</p>
+<button class="link" id="back">安全后再继续</button>
+</section>
+<section id="quiet" hidden tabindex="-1"><h1>先停在这里。</h1><p>不用回复。方便时再用自己能安全使用的设备。</p></section>
+<section id="work" hidden>
+<div id="actions"><span>个人跟进</span><button class="link" id="dangerAgain">有危险，先避险</button><button class="link" id="hideNow">退出并清空</button></div>
+<div class="grid">
+<label>主要是哪方面？<select id="issue"><option value="">选择一项</option></select></label>
+<label>你自己了解的进展<select id="phase"><option value="">选择实际情况</option></select></label>
+</div>
+<div id="path" aria-label="跟进情况"><span>记录事实</span><span>了解处理</span><span>核对效果</span></div>
+<div id="plan" aria-live="polite"><small id="source"></small><h2 id="next"></h2><p id="why"></p><p id="when" hidden></p></div>
+<p id="lastReply" class="hint"></p>
+<div id="recheck" hidden>旧记录没注明紧急情况。现在有人受伤，或有快到的期限吗？
+<div class="buttons"><button id="yesUrgent">有或说不准</button><button id="noUrgent">没有</button></div></div>
+<div id="controls">
+<label class="check"><input type="checkbox" id="risk" checked>暂不联系单位，或担心影响工作</label>
+<label class="check" id="urgentChoice"><input type="checkbox" id="due">有人受伤，或申请、回复期限快到了</label>
+<p id="limits" hidden>先处理伤情和期限。需要急救就立即求助。安全后尽快核对工伤申请或相关文书的具体期限，不等企业回复或下次复查。</p>
+</div>
+<details id="drafts" hidden><summary>看一句可以自己发的话</summary>
+<p id="short"></p>
+<details><summary>需要书面说明时，再看正式草稿</summary>
+<pre id="letter"></pre><p class="hint">仅供本人按真实情况修改，方括号内容需要自己核实。工资、损失和内部奖励请分开核对。本页不会代发或提交。</p></details>
+</details>
+<details id="notes"><summary>补充日期和已有记录（选填）</summary>
+<div class="grid"><label>这次事情发生日，记不清可留空<input id="happened" type="date"></label><label>下次自己核对的日子<input type="date" id="review"></label></div>
+<p class="hint">核对日不是法定期限。这里只记录日期，不会在后台提醒。</p>
+<label>给自己留一句话<textarea id="note" rows="2" maxlength="280" placeholder="只写必要事实，不填姓名、工号或联系方式。" autocomplete="off" spellcheck="false"></textarea></label>
+<p class="hint">原件请另存。备注只进自己的记录，不会自动写进草稿。</p>
+</details>
+<div class="buttons"><button class="primary" id="remember">记下这一步</button><button id="showReceipt">我有企业回执</button></div>
+<p class="hint" id="memoryHint">只记在当前页。要留到下次，请在关闭前下载。</p>
+<div id="receive" hidden>
+<label class="file">选一份回执 JSON<input type="file" id="receipt" accept=".json,application/json"></label>
+<p class="hint">只选这个工具生成的删减回执，不接收企业台账。没有文件也可以在上面直接选进展。</p>
+<div id="preview" hidden><p id="previewText"></p><small>请核对是否同一件事，日期、设备和工况能否对上。此文件不证明来源和真实性。</small>
+<div class="buttons"><button id="accept">是同一件事，记为企业说法</button><button id="decline">不导入</button></div></div>
+</div>
+<p id="notice" role="status" aria-live="polite"></p>
+<details id="history"><summary id="count">我的记录与导出</summary><ol id="log"></ol>
+<p class="hint">下载的是明文记录，含备注、核对日及是否有急事待核。仅供本人保管。页面不会设置提醒，不会开关本机跟进。更正进展时选择新情况再记一次，原记录保留。</p>
+<div class="buttons"><button id="save">下载个人记录</button><button id="pause">暂停本页记录</button></div>
+</details>
+</section>
+<details id="help"><summary>需要时可以直接向谁求助？</summary>
+<p>无需先发函或等回复。发现事故隐患，安全时立即向现场安全管理人员或单位负责人报告。也可依法向负有安全生产监管职责的部门反映。</p>
+<p id="route"></p>
+<p>在中国大陆，可向 12351 咨询职工权益与帮扶，或向本地 12345 查询主管部门。紧急情况直接求助，别等咨询回音。先核对所在地区、行业和受理范围。班次和照片也可能暴露身份，先问清信息如何处理。</p>
+<details><summary>反映情况时，说清哪几件事？</summary><p>只说本人知道的时间、地点、具体问题、目前风险和希望核查的内容。手头已有且可以安全提供的材料，选一两项即可。没有记录就如实说明。不要为此重新进入危险区域。</p></details>
+<p><a href="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_ccdfbf1b0ad247f882cc82512e057c6d.html" target="_blank" rel="noreferrer noopener">安全生产法</a>　<a href="https://wjw.wuxi.gov.cn/doc/2023/02/11/3880776.shtml" target="_blank" rel="noreferrer noopener">工作场所职业卫生管理规定</a>　<a href="https://www.mee.gov.cn/zcwj/gwywj/202205/t20220516_982293.shtml" target="_blank" rel="noreferrer noopener">12345 与紧急热线</a>　<a href="https://www.shhk.gov.cn/xwzx/002008/002008040/20231211/85b8cabc-49c1-4774-8377-b303f74ef843.html" target="_blank" rel="noreferrer noopener">12351 职工服务</a></p>
+</details>
+<div id="restoreBox" hidden><label class="file">接着上次的记录<input type="file" id="restore" accept=".json,application/json"></label><p class="hint">只导入自己的记录。资料留在当前页，刷新会清空。</p></div>
+<footer><span>个人使用 · 仅本页处理，不自动上报</span><a href="index.html">回到首页</a></footer>
+</main>
+<script>
+'use strict'
+
+const $=id=>document.getElementById(id)
+const issues={equipment:'设备与作业安全',exposure:'工位粉尘、噪声或防护',fire:'消防隐患',emission:'周边排放或工业噪声',hours:'工时与休息',other:'其他工作环境问题'}
+const phases={start:'还没有反映',oral:'已经口头说过',written:'已经发过消息或函件',registered:'企业已登记问题',waiting:'到期没回复或又延期',refused:'对方拒绝处理',planned:'答应安排，还没看到结果',controlled:'采取了临时措施',claimed:'单位说修好了',unknown:'我没法安全核实',improved:'我在正常工作中看到了改善',again:'问题还在或又出现了'}
+const guides={
+ equipment:'设备或作业安全可以向属地应急管理等负有相应行业安全监管职责的部门咨询。',
+ exposure:'在岗位接触粉尘、强噪声或防护不足，先查属地卫生健康部门的职业卫生渠道。伴随爆炸等危险时也要核实安全生产监管渠道。',
+ fire:'消防隐患可查询属地消防救援等部门的职责。发现火灾立即报警，中国大陆拨 119。',
+ emission:'影响周围生活环境的工业噪声、排放问题，核对属地生态环境等部门的具体分工。本人工作中接触噪声另查职业卫生渠道。',
+ hours:'工时、休息休假可咨询属地人力资源社会保障部门的劳动保障监察渠道。核工资时把约定、应付和实际到账分开。',
+ other:'先确认实际工作地和行业，再查当地哪个部门负责。'}
+const states={reported:'记录了问题',planned:'安排了整改',controlled:'采取了临时措施',repaired:'实施了整改',reviewed:'进行了复核'}
+const scopes={current:'称覆盖目标工况',partial:'仅覆盖部分范围',unspecified:'范围不明'}
+const methods={none:'没有核验记录',photo:'仅有照片',operation:'运行记录',test:'检测资料'}
+const outcomes={pending:'结果待核',improved:'称已有改善',failed:'未通过'}
+const labels={phase:states,issue:issues,scope:scopes,verification:methods,outcome:outcomes}
+let records=[],paused=false,pending=null,cycle=0,view='first',edited=false,needsReview=false,category=''
+phases.unsure='说不清，先记事实'
+function fill(id,values){for(const [k,v] of Object.entries(values))$(id).add(new Option(v,k))}
+fill('issue',issues);fill('phase',phases)
+function text(id,value){$(id).textContent=value}
+function say(msg,bad=false){text('notice',msg);$('notice').className=bad?'error':''}
+function dayOK(v){return typeof v==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v)&&v>'0000-12-31'&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v}
+function today(){const d=new Date();return new Date(d.getTime()-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
+function exact(o,ks){return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k))}
+function valid(r){
+ return exact(r,['kind','version','day',...Object.keys(labels)])&&r.kind==='workplace-receipt'&&r.version===1&&dayOK(r.day)&&Object.entries(labels).every(([k,v])=>typeof r[k]==='string'&&Object.hasOwn(v,r[k]))
+}
+function validPersonal(e){
+ const keys=['day','phase','note','review','recorded','receipt']
+ return exact(e,keys)&&dayOK(e.recorded)&&e.recorded<=today()&&(e.day===''||dayOK(e.day)&&e.day<=today())&&(e.review===''||dayOK(e.review))&&typeof e.note==='string'&&e.note.length<=280&&typeof e.phase==='string'&&Object.hasOwn(phases,e.phase)&&(e.receipt===null||(valid(e.receipt)&&e.phase===initial(e.receipt)&&e.day===e.receipt.day&&e.note===''&&e.review===''))
+}
+function initial(r){return r.outcome==='failed'?'again':({reported:'registered',planned:'planned',controlled:'controlled',repaired:'claimed',reviewed:'claimed'})[r.phase]}
+function describe(r){return '企业自述 · '+r.day+'　'+[issues[r.issue],states[r.phase],scopes[r.scope],methods[r.verification],outcomes[r.outcome]].join('，')}
+function limitation(r){
+ if(r.outcome==='failed')return '回执记载仍有问题，请先确认是否需要避险。'
+ if(r.verification==='none'&&(r.outcome==='improved'||r.phase==='reviewed'))return '回执没有核验依据。复核或改善的说法仍待核对。'
+ if(r.verification==='photo')return '照片只反映拍摄当时的情形，不能证明其他班次或运行时的效果。'
+ if(r.scope!=='current')return '材料没有覆盖全部目标工况。'
+ if(r.verification==='none'||r.outcome==='pending')return '仍缺少效果核验结果。'
+ return '这份摘要不含原始检测或运行记录，不能替你确认安全。'
+}
+function clearPending(){
+ pending=null;cycle++;$('preview').hidden=true;$('receive').hidden=true;$('receipt').value='';text('previewText','')
+}
+function display(page){
+ cycle++;view=page
+ for(const id of ['first','work','urgent','quiet'])$(id).hidden=id!==page
+ $('help').hidden=page==='quiet'||page==='urgent'
+ $('restoreBox').hidden=page!=='work'||records.length>0
+ document.querySelector('footer').hidden=page==='quiet'
+ document.querySelector('header').hidden=page==='quiet'
+ if(page!=='work'){
+    clearPending();$('drafts').open=false;$('help').open=false
+    if(page==='urgent'||page==='quiet'){$(page).focus();$('risk').checked=true}
+ }
+ if(page!=='quiet')paint()
+ window.scrollTo(0,0)
+}
+$('safe').onclick=()=>display('work')
+$('danger').onclick=$('dangerAgain').onclick=()=>display('urgent')
+$('back').onclick=()=>display('first')
+$('watched').onclick=$('hideNow').onclick=()=>{reset();display('quiet');document.title='已暂停'}
+function reset(){
+ records=[];paused=false;edited=false;needsReview=false;category=''
+ $('issue').selectedIndex=0;$('phase').selectedIndex=0
+ for(const k of ['review','note','happened','restore'])$(k).value=''
+ $('risk').checked=true;$('due').checked=false
+ for(const d of document.querySelectorAll('details'))d.open=false
+ clearPending();say('');listing();paint()
+}
+$('clear').onclick=()=>{if((records.length||edited)&&!confirm('清空本页临时记录？不会删除已下载文件或浏览历史。'))return;reset();display('first')}
+const base={
+ unsure:['先记一句你亲身经历的事。','记得多少写多少，不确定的地方留空。'],
+ start:['先确认怎样安全反映。','已有的经历就能开始，不用补拍。'],
+ oral:['你说已经口头反映过。','不用重新发函。先分清谁听到了、后来采取了什么措施。'],
+ registered:['企业记下了，效果还要核对。','看看是否已采取临时措施，有没有明确的处理安排。'],
+ written:['先看有没有实际处理。','消息发出、对方收到、问题解决是三件事。原来的记录就能用。'],
+ waiting:['保留最早的日期，别让延期覆盖它。','可以直接查询适合你的渠道，不必重新计时。'],
+ refused:['先查能处理这件事的个人求助渠道。','对方拒绝后无需反复交涉，已有事实可供咨询。'],
+ planned:['目前只有安排，效果还要核对。','看一下承诺日，以及完成前怎样临时保障安全。'],
+ controlled:['临时措施有了，长期效果还要核对。','复查范围是否包括实际工位、班次和运行情形？'],
+ claimed:['单位说改了，效果待核。','一张白班停机照无法说明夜班开机时的情况。先看已有的复查记录。'],
+ unknown:['不必回现场验证。','安全时可以单独咨询当地主管部门。无法确认就保留待核。'],
+ improved:['记下你实际看到的变化。','只表示你的个人观察，不代表验收、结清或放弃权利。问题再出现可接着记录。'],
+ again:['先确认这次是否还有直接危险。','先避险。发现事故隐患，安全时立即报告，不必再次等到约定日。']
+}
+const triggers={
+ start:'如果已有口头报告，选“已经口头说过”，不必重来。',
+ unsure:'如果想起原话，再补一句。无需去现场补拍。',
+ oral:'如果对方只说“收到”，先记谁在什么时候答复。',
+ written:'如果到了约定日仍无处理，可直接查看下方求助方式。',
+ registered:'如果只有登记号，先按“效果待核”保留。',
+ waiting:'如果仍无结果，可直接查下方求助方式，不必再等一轮。',
+ refused:'如果不方便联系单位，可先向正规渠道了解保密范围。',
+ planned:'如果约定日到了还没落实，就保留原约定，核对可用渠道。',
+ controlled:'如果临时措施失效，优先确认当前安全。',
+ claimed:'如果现有材料对不上实际情况，保留待核，不用回现场验证。',
+ unknown:'如果目前看不到可靠结果，保留待核就好。',
+ improved:'如果问题再出现，选“问题还在或又出现了”，接着记。',
+ again:'如果眼下有危险，先避险求助，不用继续填表。'
+}
+function lastOf(list,test){
+ for(let i=list.length-1;i>=0;i--)if(test(list[i]))return list[i]
+}
+function paint(){
+ const issue=$('issue').value, phase=$('phase').value, risk=$('risk').checked, due=$('due').checked
+ const last=records.at(-1),receipt=lastOf(records,e=>e.receipt)?.receipt
+ const mine=lastOf(records,e=>!e.receipt)
+ const unresolved=lastOf(records,e=>e.phase==='again'||(!e.receipt&&e.phase==='improved'))
+ const alert=phase==='again'||unresolved?.phase==='again'
+ const rows=$('path').children
+ rows[0].className=mine?'on':'';rows[0].textContent=mine?'个人已记录':'个人待记录'
+ rows[1].textContent=receipt?'有企业回执':phase==='again'?'重新跟进':!phase?'进展待选':phase==='start'?'尚未反映':'处理进展'
+ rows[1].className=receipt||phase&&phase!=='start'?'on':''
+ const improved=phase==='improved'&&!alert
+ rows[2].className=improved?'on':'wait'
+ rows[2].textContent=improved?'本人见到改善':phase==='unknown'?'无法核实':alert?'仍需关注':'效果待核'
+ $('issue').disabled=!!receipt||paused
+ $('phase').disabled=paused
+ const personal=mine?'你上次记录了“'+phases[mine.phase]+'”':'还没有个人记录'
+ text('source',paused?'已暂停本页记录 · 仍可查询求助方式':edited?personal+' · 本次还未记下':personal)
+ let [next,why]=base[phase]||[issue?'现在到哪一步了？':'先选与你有关的一件事。','说不清进展也可以记，没照片没关系。']
+ let when=triggers[phase]||''
+ if(phase==='claimed'&&!['equipment','exposure'].includes(issue))why='对照现有回复和实际情况，看措施是否覆盖你遇到的问题。'
+ if(phase==='start'&&risk)next='先考虑怎么保护自己。'
+ if((!phase||['start','unsure'].includes(phase))&&['equipment','exposure','fire'].includes(issue))why='发现事故隐患，安全时立即向现场安全管理人员或单位负责人报告。无需先写函或拍照。'
+ if(last?.receipt&&!edited&&!['unknown','improved'].includes(phase)){
+   next='企业有回复，效果待核。'
+   why=limitation(receipt)
+   when='如果无法安全确认，就保留待核。无需返回现场。'
+ }
+ const review=$('review').value||mine?.review
+ if(review&&dayOK(review)&&!['again','improved'].includes(phase)){
+   when=(review<=today()?'自定核对日已到。':'你选在 '+review+' 核对。')+'若仍无结果，可查看下方求助方式。本页不提醒。'
+ }
+ if(alert){
+   next='先确认这次是否还有直接危险。'
+   why='先避险。发现事故隐患，安全时立即报告，不必再次等到约定日。'
+   when=phase==='improved'?'如果是你在正常工作中看到的变化，可以记下。原来的记录仍保留。':triggers.again
+ }
+ if(needsReview||due){
+   next=alert?'先避险求助，安全后核对紧急事项。':needsReview?'先核对有没有急事。':'先处理伤情和期限。'
+   why='别让等待企业回复耽误急救或申请。'
+   when=''
+ }
+ text('next',next);text('why',why);text('when',when);$('when').hidden=!when
+ text('lastReply',receipt?describe(receipt)+'。'+(last?.receipt&&!edited&&why===limitation(receipt)?'':limitation(receipt)):'')
+ $('recheck').hidden=!needsReview;$('urgentChoice').hidden=needsReview
+ $('limits').hidden=!due
+ $('drafts').hidden=!issue||!phase||risk||due||needsReview||alert||paused||['unsure','unknown','improved','again'].includes(phase)
+ if($('drafts').hidden)$('drafts').open=false
+ const goal=issue==='hours'?'方便帮我核对一下这段时间的实际出勤和休息安排吗？':phase==='start'?'我留意到一处情况，麻烦帮忙看看，确认一下怎样处理更安全。':'之前反映的情况，方便说一下处理进展吗？有对应的复查结果也请告诉我一声。'
+ text('short',$('drafts').hidden?'':'你好，'+goal)
+ text('letter',$('drafts').hidden?'':'关于'+issues[issue]+'的核对请求\n\n您好！\n我在［时间、地点］注意到［本人实际经历］。'+(['oral','written'].includes(phase)?'此前已于［日期］向［接收岗位］反映。':'')+'\n请协助核对［具体事项］，告知目前措施、负责岗位、预计完成时间与复查情况。如方便，请于［合理日期］前回复处理进展。谢谢。\n\n［日期］')
+ text('route',view==='work'&&issue?guides[issue]:'工位粉尘或噪声可先查职业卫生，厂外排放查生态环境，工时休息查劳动保障。')
+ text('count','我的记录与导出'+(records.length?'（'+records.length+'）':''))
+ text('pause',paused?'恢复本页记录':'暂停本页记录')
+ $('remember').disabled=paused||!issue||!phase
+ $('showReceipt').disabled=paused
+ $('memoryHint').hidden=!!records.length
+ $('restoreBox').hidden=view!=='work'||!!records.length
+ $('save').disabled=!records.length;$('pause').disabled=!records.length
+}
+function listing(){
+ const list=$('log');list.replaceChildren()
+ records.forEach(e=>{
+   const li=document.createElement('li')
+   li.textContent=e.receipt?describe(e.receipt):((e.day||'日期待核')+'　'+phases[e.phase])
+   const info=document.createElement('small')
+   info.textContent=[e.receipt?limitation(e.receipt):e.note,'录入于 '+e.recorded,e.review?'自定复查 '+e.review:''].filter(Boolean).join('　')
+   li.append(info);list.append(li)
+ })
+}
+function dirty(){edited=true;say('');paint()}
+$('issue').onchange=()=>{
+ const selected=$('issue').value
+ if(records.length){
+   if(!selected||!confirm('把这份记录的事项更正为“'+issues[selected]+'”？另一件事请另开空白页。')){
+     $('issue').value=category;return
+   }
+   category=selected;clearPending();paint();say('本页类别已更正。之前下载的文件没有改动。')
+ }else{clearPending();dirty()}
+}
+$('phase').onchange=dirty
+for(const id of ['happened','review','note'])$(id).oninput=dirty
+$('risk').onchange=paint
+function urgent(value){
+ needsReview=false;$('due').checked=value;paint()
+ say(records.length?'仅更新本页。需要留到下次，请重新下载。':'')
+}
+$('due').onchange=()=>urgent($('due').checked)
+$('yesUrgent').onclick=()=>urgent(true)
+$('noUrgent').onclick=()=>urgent(false)
+function mark(entry){
+ if(records.length>=200){say('这一份已满，请先下载保留。',true);return}
+ records.push(entry);category=$('issue').value
+ if(!entry.receipt){
+   edited=false
+   $('happened').value=$('review').value=$('note').value=''
+   $('notes').open=false
+ }else edited=$('phase').value!==(lastOf(records,e=>!e.receipt)?.phase||'')
+ clearPending();listing();paint()
+ say(entry.receipt?'已单独记下企业说法。'+(edited?'你的进展还没保存。':'个人进展未更改。'):'已在本页记下“'+phases[entry.phase]+'”。关闭前可在下方下载个人记录。')
+}
+$('remember').onclick=()=>{
+ if(paused||view!=='work'||!$('phase').value||!$('issue').value)return
+ const day=$('happened').value,review=$('review').value
+ if((day&&(!dayOK(day)||day>today()))||(review&&!dayOK(review))||!$('review').validity.valid||!$('happened').validity.valid){say('请核对日期，记不清的可以留空。',true);$('notes').open=true;return}
+ mark({day,phase:$('phase').value,note:$('note').value.trim(),review,recorded:today(),receipt:null})
+}
+$('pause').onclick=()=>{paused=!paused;clearPending();paint();say(paused?'仅暂停本页记录，本机跟进不受影响。':'已恢复本页记录。原记录仍在。')}
+$('showReceipt').onclick=()=>{if($('receive').hidden)$('receive').hidden=false;else clearPending()}
+$('decline').onclick=()=>{clearPending();say('没有导入回执。')}
+$('accept').onclick=()=>{
+ if(!pending||paused||view!=='work')return
+ if(records.some(e=>e.receipt&&Object.keys(pending).every(k=>e.receipt[k]===pending[k]))){say('这份回执的内容已记过，原记录保留。',true);clearPending();return}
+ if(edited&&($('note').value||$('review').value||$('happened').value)){say('请先记下或清空未保存的个人备注与日期。',true);return}
+ if($('issue').value&&pending.issue!==$('issue').value){say('事项类别不同，请分开记录。',true);return}
+ $('issue').value=pending.issue
+ mark({day:pending.day,phase:initial(pending),note:'',review:'',recorded:today(),receipt:pending})
+}
+function save(){
+ if(!records.length)return
+ if(edited&&!confirm('还有本页改动没有记下。只下载已记录的内容吗？'))return
+ const body={kind:'personal-workplace',version:2,issue:category,records,paused,
+   urgency:needsReview?'unknown':$('due').checked?'pending':'clear'}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='个人跟进-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+$('save').onclick=save
+async function load(input){
+ const file=input.files[0];input.value='';if(!file||view!=='work')return
+ const which=++cycle
+ pending=null;$('preview').hidden=true
+ try{
+   if(file.size>524288)throw Error()
+   const obj=JSON.parse(await file.text())
+   if(cycle!==which||view!=='work')return
+   if(input.id==='receipt'){
+     if(!valid(obj)||paused||obj.day>today())throw Error()
+     if($('issue').value&&obj.issue!==$('issue').value){say('事项类别不同，请分开记录。',true);return}
+     pending=obj;text('previewText',describe(obj)+'。'+limitation(obj));$('preview').hidden=false
+     say('等待你核对，尚未加入个人记录。')
+   }else{
+     const keys=['kind','version','issue','records','paused']
+     if(obj.version===2){
+       keys.push('urgency')
+       if(!['unknown','pending','clear'].includes(obj.urgency))throw Error()
+     }else if(obj.version!==1)throw Error()
+     if(!exact(obj,keys)||obj.kind!=='personal-workplace'||typeof obj.paused!=='boolean'||typeof obj.issue!=='string'||!Object.hasOwn(issues,obj.issue)||!Array.isArray(obj.records)||!obj.records.length||obj.records.length>200||!obj.records.every(r=>validPersonal(r)&&(!r.receipt||r.receipt.issue===obj.issue)))throw Error()
+     if(records.length||edited){say('先保留当前进度，再在空白页打开。',true);return}
+     records=obj.records;paused=obj.paused;edited=false;category=obj.issue;$('issue').value=category
+     $('phase').value=lastOf(records,e=>!e.receipt)?.phase||''
+     $('due').checked=$('due').checked||obj.urgency==='pending'
+     needsReview=!$('due').checked&&(obj.version===1||obj.urgency==='unknown')
+     $('risk').checked=true;clearPending();listing();paint();$('history').open=false;say('已恢复个人记录。日期和进展按原文保留，需本人核对。')
+   }
+ }catch{if(which===cycle)say(input.id==='receipt'?'未导入。请选择有效的删减回执，不能使用内部台账或个人文件。':'未导入。请选择本页下载的个人记录。',true)}
+}
+for(const id of ['receipt','restore'])$(id).onchange=()=>load($(id))
+window.addEventListener('pagehide',()=>{reset();display('first')})
+reset();display('first')
+</script></body></html>

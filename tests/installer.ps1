@@ -56,6 +56,10 @@ function Register-ScheduledTask {
   if (!$Action.WorkingDirectory.StartsWith($tempRoot + '\')) {throw 'Outside test directory'}
   $fake.task = [pscustomobject]@{TaskName=$TaskName;TaskPath=$TaskPath;Principal=$Principal;Actions=@($Action);State='Disabled'}
 }
+function Export-ScheduledTask {
+  param($TaskName,$TaskPath,$ErrorAction)
+  return "<Task><Principals><Principal><UserId>$($fake.sid)</UserId></Principal></Principals></Task>"
+}
 function Enable-ScheduledTask {param($TaskName,$TaskPath) $fake.task.State='Ready'}
 function Start-ScheduledTask {param($TaskName,$TaskPath) $fake.task.State='Running'}
 function Disable-ScheduledTask {param($TaskName,$TaskPath) $fake.task.State='Disabled'}
@@ -145,6 +149,12 @@ try {
   $running = & $installer -Mode resume | ConvertFrom-Json
   Assert-TestResult ($running.enabled -and $running.task -eq 'running') 'resume'
   $owner = $fake.task.Principal.UserId
+  $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+  $fake.task.Principal.UserId = ($id.Name -split '\\')[-1]
+  $fake.sid = $id.User.Value
+  Assert-TestResult ((& $installer -Mode probe | ConvertFrom-Json).task -eq 'running') 'verified short owner'
+  $fake.sid = 'S-1-5-18'
+  Assert-TestResult ((& $installer -Mode probe | ConvertFrom-Json).task -eq 'foreign') 'short owner mismatch'
   $fake.task.Principal.UserId = 'not-the-owner'
   Assert-TestFailure {& $installer -Mode stop} 'Different task'
   Assert-TestResult ($fake.task.State -eq 'Running') 'foreign task untouched'
